@@ -608,6 +608,95 @@ body.panel-open .ai-fab { display: none; }
   *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; }
 }
 
+/* ---------- 使用教學（導覽） ---------- */
+.tour-btn { gap: 6px; }
+.tour-hint {
+  margin: 14px 0 0; font-size: .98rem; color: var(--muted);
+  background: var(--primary-softer); border: 1px dashed #b9ddd6; border-radius: var(--radius-sm);
+  padding: 8px 14px; display: inline-block;
+}
+body.tour-open { overflow-anchor: none; }
+.tour { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
+.tour-blocker { position: fixed; inset: 0; pointer-events: auto; background: transparent; cursor: default; }
+.tour-spot {
+  position: fixed; border-radius: 16px; pointer-events: none;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .9), 0 0 0 200vmax rgba(28, 26, 22, .62);
+  transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease, opacity .3s ease;
+  opacity: 0;
+}
+.tour.tour-in .tour-spot { opacity: 1; }
+.tour-spot.tour-spot-none { box-shadow: 0 0 0 200vmax rgba(28, 26, 22, .62); }
+.tour-pulse {
+  position: absolute; inset: -6px; border-radius: 20px; border: 3px solid #7fe0d2;
+  animation: tour-pulse 1.8s ease-out infinite;
+}
+.tour-spot-none .tour-pulse { display: none; }
+@keyframes tour-pulse {
+  0% { transform: scale(1); opacity: .9; }
+  70% { transform: scale(1.06); opacity: 0; }
+  100% { transform: scale(1.06); opacity: 0; }
+}
+.tour-hand {
+  position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0;
+}
+.tour-hand.tour-hand-move { transition: transform .7s cubic-bezier(.3, .7, .3, 1), opacity .3s ease; }
+.tour-hand.tour-hand-off { display: none; }
+.tour-finger {
+  position: absolute; left: -12px; top: -4px; font-size: 2.4rem; line-height: 1;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .35)); transform-origin: 30% 10%;
+}
+.tour-ripple {
+  position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%;
+  border: 3px solid #fff; background: rgba(127, 224, 210, .35); opacity: 0;
+}
+.tour-hand-tap .tour-finger { animation: tour-tap 1.6s ease-in-out infinite; }
+.tour-hand-tap .tour-ripple { animation: tour-ripple 1.6s ease-out infinite; }
+@keyframes tour-tap {
+  0%, 100% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(6px) scale(.9); }
+  40% { transform: translateY(0) scale(1); }
+}
+@keyframes tour-ripple {
+  0%, 20% { transform: scale(.3); opacity: 0; }
+  26% { transform: scale(.4); opacity: .95; }
+  70%, 100% { transform: scale(1.6); opacity: 0; }
+}
+.tour-card {
+  position: fixed; left: 50%; top: 50%; pointer-events: auto;
+  width: min(360px, calc(100vw - 24px));
+  background: var(--surface); color: var(--text); border-radius: var(--radius);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .3); padding: 18px 20px 14px;
+  opacity: 0; transition: left .3s ease, top .3s ease, opacity .3s ease;
+}
+.tour.tour-in .tour-card { opacity: 1; }
+.tour-card:focus { outline: none; box-shadow: 0 16px 48px rgba(0, 0, 0, .3), var(--focus); }
+.tour-count { margin: 0 0 4px; font-size: .85rem; font-weight: 700; color: var(--primary); letter-spacing: .04em; }
+.tour-title { margin: 0 0 6px; font-size: 1.15rem; line-height: 1.4; }
+.tour-body { margin: 0; font-size: 1rem; line-height: 1.65; color: var(--text); }
+.tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.tour-nav { display: flex; gap: 8px; margin-left: auto; }
+.tour-skip {
+  background: none; border: 0; padding: 8px 4px; font: inherit; font-size: .93rem;
+  color: var(--muted); text-decoration: underline; cursor: pointer; min-height: 40px;
+}
+.tour-skip:hover { color: var(--text); }
+.tour-skip:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 6px; }
+.tour-card button[disabled] { opacity: .45; cursor: default; }
+/* 手機：固定在畫面底部（目標在下半部時改到頂部） */
+.tour-card.tour-card-dock {
+  left: 8px !important; right: 8px; top: auto !important; bottom: calc(8px + env(safe-area-inset-bottom));
+  width: auto; transition: opacity .3s ease;
+}
+.tour-card.tour-card-dock.tour-card-top { top: calc(8px + env(safe-area-inset-top)) !important; bottom: auto; }
+@media (max-width: 767px) {
+  .tour-btn { min-width: 40px; padding: 6px 10px; }
+  .tour-btn .tour-btn-text { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-hand, .tour-pulse { display: none !important; }
+  .tour-spot, .tour-card { transition: none !important; }
+}
+
 /* ---------- 列印（只印統整表） ---------- */
 .print-sheet { display: none; }
 @media print {

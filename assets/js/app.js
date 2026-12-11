@@ -424,6 +424,7 @@
     if (session.panelOpen) renderPanel();
     $("#aiFab").hidden = state.step === "done";
     if (state.step === "done") renderPrintSheet();
+    if (window.AppTour) window.AppTour.maybeAuto(state.step);
   }
 
   /* 重新繪製但保留目前的焦點 */
@@ -445,6 +446,7 @@
     }
     $("#demoBadge").hidden = !API.isDemo;
     $("#resetBtn").hidden = !state || state.step === "welcome" && state.maxIdx === 0 && !state.submitted;
+    $("#tourBtn").hidden = !state || state.step === "done" || !window.AppTour;
   }
 
   function renderProgress() {
@@ -512,7 +514,9 @@
       (resumed
         ? '<button type="button" class="btn btn-primary btn-lg" data-action="goto-start" data-step="' + resumeTarget.id + '">繼續填寫（上次到：' + esc(resumeTarget.title) + "）</button>"
         : '<button type="button" class="btn btn-primary btn-lg" data-action="goto-start" data-step="' + FLOW[0].id + '">開始填寫 →</button>') +
-      "</div></div>" +
+      "</div>" +
+      '<p class="tour-hint">💡 第一次用？進到選擇步驟時會有 1 分鐘的導覽，也可以隨時按右上角「使用教學」。</p>' +
+      "</div>" +
 
       '<div class="info-grid">' +
       infoCard("📋", "這是什麼？", "這是一份「遊戲需求單」。你只要一步一步點選想要的遊戲樣子，最後會整理成一份需求表 PDF，你和設計師各一份，之後討論就有依據。") +
@@ -1320,22 +1324,22 @@
 
   /* ================= AI 面板 ================= */
 
-  function openPanel() {
+  function openPanel(opts) {
     session.panelOpen = true;
     document.body.classList.add("panel-open");
     $("#aiPanel").hidden = false;
     $("#aiFab").setAttribute("aria-expanded", "true");
     renderPanel();
     var ta = $("#aiInput");
-    if (ta) ta.focus();
+    if (ta && !(opts && opts.noFocus)) ta.focus();
   }
 
-  function closePanel() {
+  function closePanel(opts) {
     session.panelOpen = false;
     document.body.classList.remove("panel-open");
     $("#aiPanel").hidden = true;
     $("#aiFab").setAttribute("aria-expanded", "false");
-    $("#aiFab").focus();
+    if (!(opts && opts.noFocus)) $("#aiFab").focus();
   }
 
   function currentChatStep() {
@@ -1574,6 +1578,12 @@
       if (e.key === "Escape" && session.panelOpen) closePanel();
     });
 
+    $("#tourBtn").addEventListener("click", function () {
+      if (!window.AppTour) return;
+      if (session.panelOpen) closePanel({ noFocus: true });
+      window.AppTour.start(state.step === "summary" ? "summary" : "main");
+    });
+
     var dlg = $("#resetDialog");
     $("#resetBtn").addEventListener("click", function () {
       if (dlg.showModal) dlg.showModal(); else if (doReset()) return;
@@ -1595,6 +1605,7 @@
       localStorage.removeItem(stateKey());
       sessionStorage.removeItem(stateKey() + ".pdf");
     } catch (e) { /* 略過 */ }
+    if (window.AppTour) window.AppTour.reset();
     session.pending = [];
     session.errors = {};
     session.uploadNotice = [];
@@ -1660,6 +1671,16 @@
       session.submitRemaining = typeof res.submitRemaining === "number" ? res.submitRemaining : null;
       loadState();
       prefillBasic();
+      if (window.AppTour) {
+        // 導覽只讀畫面、開關 AI 面板，不會改選項或呼叫後端
+        window.AppTour.init({
+          code: function () { return session.code; },
+          step: function () { return state.step; },
+          panelOpen: function () { return session.panelOpen; },
+          openPanel: function () { openPanel({ noFocus: true }); },
+          closePanel: function () { closePanel({ noFocus: true }); }
+        });
+      }
       bindGlobal();
       render();
     });

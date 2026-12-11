@@ -14,5 +14,5 @@
  */
 window.APP_CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbwe6dKTSbFtTV9pYyNeHFcB1TDG14reycs-wOKxy99Sz-2baM3w45id-CNVoM2lB8Y5/exec",
-  SHOW_IMAGES: false
+  SHOW_IMAGES: true
 };
